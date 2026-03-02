@@ -1,11 +1,15 @@
 #!/bin/bash
 
 CASK=$1
-TAP=$(brew info --cask $CASK | grep "From:" | awk '{print $2}' | sed 's|/Library/Taps/||' | cut -d/ -f1,2)
 
+# 1. Get the tap name directly from brew's metadata
+TAP=$(brew info --cask --json=v2 "$CASK" | jq -r '.casks[0].tap' 2>/dev/null)
+
+# 2. Uninstall and Zap the files
 echo "Stopping and zapping $CASK..."
 brew uninstall --cask --zap "$CASK"
 
+# 3. If a tap was found and it's not the official 'homebrew/cask', untap it
 if [ -n "$TAP" ]; then
     echo "Found source tap: $TAP. Untapping..."
     brew untap "$TAP"
