@@ -1,0 +1,14 @@
+#!/bin/bash
+
+CASK=$1
+TAP=$(brew info --cask $CASK | grep "From:" | awk '{print $2}' | sed 's|/Library/Taps/||' | cut -d/ -f1,2)
+
+echo "Stopping and zapping $CASK..."
+brew uninstall --cask --zap "$CASK"
+
+if [ -n "$TAP" ]; then
+    echo "Found source tap: $TAP. Untapping..."
+    brew untap "$TAP"
+fi
+
+echo "Done. System is clean."
